@@ -50,6 +50,37 @@ jobs:
 
       - name: Sync Capacitor
         run: npx cap sync android
+- name: Generate Android App Icons
+  run: |
+    mkdir -p android/app/src/main/res/mipmap-hdpi
+    mkdir -p android/app/src/main/res/mipmap-mdpi
+    mkdir -p android/app/src/main/res/mipmap-xhdpi
+    mkdir -p android/app/src/main/res/mipmap-xxhdpi
+    mkdir -p android/app/src/main/res/mipmap-xxxhdpi
+    npm install sharp
+    node -e "
+    const sharp = require('sharp');
+    const fs = require('fs');
+    const sizes = {
+      'mipmap-mdpi': 48,
+      'mipmap-hdpi': 72,
+      'mipmap-xhdpi': 96,
+      'mipmap-xxhdpi': 144,
+      'mipmap-xxxhdpi': 192
+    };
+    (async () => {
+      for (const [folder, size] of Object.entries(sizes)) {
+        await sharp('Icon-192.png')
+          .resize(size, size)
+          .png()
+          .toFile('android/app/src/main/res/' + folder + '/ic_launcher.png');
+        await sharp('Icon-192.png')
+          .resize(size, size)
+          .png()
+          .toFile('android/app/src/main/res/' + folder + '/ic_launcher_round.png');
+      }
+    })().catch(e => { console.error(e); process.exit(1); });
+    "
 
       - name: Build APK
         run: |
